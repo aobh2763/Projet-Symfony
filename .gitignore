@@ -37,3 +37,6 @@
 
 # Local environment: copy .env.example to .env and fill in your own values
 /.env
+
+# Original French project report, kept locally
+/OLD_README.md

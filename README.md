@@ -1,195 +1,190 @@
-# RAPPORT DE PROJET - GL2  
-**Année Scolaire : 2024-2025**  
+<p align="center">
+  <img src="public/assets/img/icon.png" alt="Aim&Deploy logo" width="120" />
+</p>
 
-## Plateforme E-Commerce : Aim&Deploy  
+<h1 align="center">Aim&Deploy</h1>
 
-**Équipe :**  
-- Ben Hazem Ahmed Omar  
-- Chourou Houssem  
-- Khili Karim  
-- Skhiri Ahmed  
+<p align="center">
+  A Symfony e-commerce platform for firearms and tactical gear, with Flouci/e-dinar checkout and an admin dashboard.
+</p>
 
-**Date :** 30/05/2025  
-**Établissement :** Institut National des Sciences Appliquées et Technologies (INSAT)  
-**Repo GitHub :** [Projet Symfony](https://github.com/aobh2763/Projet-Symfony)  
+<p align="center">
+  <img src="https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP" />
+  <img src="https://img.shields.io/badge/Symfony-000000?style=for-the-badge&logo=symfony&logoColor=white" alt="Symfony" />
+  <img src="https://img.shields.io/badge/Twig-6B8E23?style=for-the-badge" alt="Twig" />
+  <img src="https://img.shields.io/badge/Doctrine-FC6A31?style=for-the-badge" alt="Doctrine" />
+  <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
+  <img src="https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" alt="Bootstrap" />
+</p>
 
----
+<p align="center">
+  <a href="#demo"><strong>Demo</strong></a> ·
+  <a href="#features"><strong>Features</strong></a> ·
+  <a href="#getting-started"><strong>Getting started</strong></a>
+</p>
 
-## Sommaire
-1. [Introduction](#1-introduction)  
-2. [Cahier des charges](#2-cahier-des-charges)  
-   - [Contexte et objectifs](#21--contexte-et-objectifs)  
-   - [Description générale](#22--description-générale)  
-   - [Contexte du système](#23--contexte-du-système)  
-   - [Acteurs du système](#24--acteurs-du-système)  
-   - [Spécifications fonctionnelles](#25--spécifications-fonctionnelles)  
-   - [Spécifications non-fonctionnelles](#26--spécifications-non-fonctionnelles)  
-3. [Diagrammes](#3-diagrammes)  
-4. [Structure du projet](#4-structure-du-projet)  
-5. [Aperçu visuel de la plateforme](#5-apercu-visuel-de-la-plateforme)  
-6. [Contributions](#6-contributions)  
-7. [Conclusion](#7-conclusion)  
+Aim&Deploy is a full e-commerce platform for firearms, ammunition, melee weapons and tactical accessories, imagined for the Tunisian market. Built with Symfony 6.4, it covers the whole shopping flow: browsing a filterable catalog, keeping a wishlist and cart, checking out through local payment providers (Flouci and e-dinar), and following past orders. Behind it sits an admin dashboard for managing products, orders and users. Four students built it in under three weeks, working on feature branches merged through pull requests.
 
----
+## Table of contents
 
-## 1. INTRODUCTION  
+- [Demo](#demo)
+- [Features](#features)
+- [Stack](#stack)
+- [Architecture](#architecture)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Usage](#usage)
+- [Context](#context)
+- [License & credits](#license--credits)
 
-Le projet **Aim&Deploy** consiste à développer une application web de e-commerce spécialisée dans la vente d’armes, de munitions et d’accessoires en Tunisie.  
+## Demo
 
-L’objectif est de fournir une plateforme sécurisée, conforme à la législation tunisienne, permettant aux utilisateurs de consulter les produits, passer des commandes et gérer leur compte.
+| Home | Catalog |
+|---|---|
+| ![Home page](docs/assets/home.png) | ![Product catalog with filters](docs/assets/products.png) |
+| **Product details** | **Admin: create a product** |
+| ![Product details page](docs/assets/product-details.png) | ![Admin dashboard product form](docs/assets/admin-create-product.png) |
 
----
+## Features
 
-## 2. CAHIER DES CHARGES  
+- **Dynamic home page**: hero slider, category shortcuts, promo cards and best sellers, all loaded from the database.
+- **Filterable catalog**: search by name, filter by product type and price range, sort, and paginate results.
+- **Typed products**: guns, ammo, melee weapons and accessories share a common `Product` base (Doctrine JOINED inheritance), each with its own fields.
+- **Accounts with email verification**: registration sends a confirmation email, login supports "remember me", and users can edit their personal info.
+- **Cart and wishlist**: add, update and remove items; move wishlist items to the cart.
+- **Multi-step checkout**: shipping choice and order summary, then payment through the Flouci or e-dinar payment APIs (sandbox mode).
+- **Order history**: users see their orders with date, status and total.
+- **Admin dashboard**: create, edit and delete products (with image upload), filter orders by status and date, and manage users.
+- **Role-based access**: `/admin` is restricted to `ROLE_ADMIN`, and account, cart and checkout pages require a signed-in user.
 
-### 2.1 Contexte et Objectifs  
+## Stack
 
-Face à l’absence d’un site tunisien fiable dédié à la vente légale d’armes et accessoires, Aim&Deploy vise à combler ce besoin via un site web sécurisé, moderne et réservé aux utilisateurs adultes autorisés.  
+**Backend**
+- **PHP 8.1+ / Symfony 6.4**: controllers, forms, security (custom authenticator, remember-me), mailer.
+- **Doctrine ORM**: entities, repositories and fixtures over MySQL/MariaDB.
+- **KnpPaginatorBundle**: pagination for the catalog and admin tables.
+- **SymfonyCasts VerifyEmailBundle**: signed email-confirmation links.
+- **Symfony HttpClient**: calls to the Flouci and e-dinar payment APIs.
 
-**Objectifs :**
-- Interface claire et intuitive.
-- Gestion complète du compte utilisateur.
-- Catalogue organisé (armes, munitions, accessoires).
-- Pages informatives légales.
+**Frontend**
+- **Twig**: server-rendered templates split into reusable fragments (header, navbar, cart, checkout steps, account tabs).
+- **Bootstrap 5**, Bootstrap Icons, Swiper, AOS and GLightbox, from a restyled BootstrapMade template.
+- **AssetMapper + Stimulus/Turbo**: Symfony's asset pipeline, with no Node build step.
 
----
+## Architecture
 
-### 2.2 Description Générale  
+A classic Symfony MVC app with a thin service layer: controllers handle routing and access control, services hold the business logic (cart, payment, admin operations, file uploads), and Doctrine repositories talk to the database.
 
-Développé avec **Symfony 6+**, utilisant **Twig** et une base **MySQL**.  
+```mermaid
+flowchart LR
+    B[Browser] -->|HTTP| C[Controllers<br/>Main · User · Admin · Security · Registration]
+    C --> T[Twig templates]
+    C --> S[Services<br/>MainService · UserService · AdminService · FileUploaderService]
+    S --> R[Doctrine repositories]
+    R --> DB[(MySQL / MariaDB)]
+    S -->|HttpClient| P[Flouci / e-dinar APIs]
+    C -->|Mailer| M[SMTP<br/>verification emails]
+```
 
-**Fonctionnalités principales :**
-- Page d’accueil dynamique.
-- Catalogue par catégories.
-- Fiches produits détaillées.
-- Authentification + rôles (utilisateur/admin).
-- Compte utilisateur (commandes, wishlist, etc.).
-- Paiement simulé (Flouci / e-dinar).
-- Pages légales (CGU, confidentialité).
-- Interface d’administration.
+## Project structure
 
----
+```text
+E-Commerce/
+├── src/
+│   ├── Controller/      # Main (catalog), User (account, cart, checkout), Admin, Security, Registration
+│   ├── Entity/          # Product + Gun, Ammo, Melee, Accessory; User, Cart, Order, Wishlist, Wish
+│   ├── Form/            # Product creation forms per type, catalog and order filters, registration
+│   ├── Repository/      # Doctrine repositories
+│   ├── Service/         # Business logic: MainService, UserService, AdminService, FileUploaderService
+│   ├── Security/        # Custom authenticator and email verifier
+│   └── DataFixtures/    # Demo products and users
+├── templates/
+│   ├── main/            # Home, catalog, product details, about, terms
+│   ├── user/            # Account, cart, checkout
+│   ├── admin/           # Dashboard, products, orders, users
+│   └── fragments/       # Reusable pieces: header, navbar, footer, checkout steps, account tabs
+├── public/assets/       # Theme CSS/JS, vendor libraries, product images and uploads
+├── config/              # Symfony configuration (security, doctrine, mailer…)
+└── migrations/          # Doctrine migrations
+```
 
-### 2.3 Contexte du Système  
+## Getting started
 
-Développement en local, déploiement possible sur serveur distant.  
+### Prerequisites
 
-**Utilisateurs :**
-- Utilisateurs finaux
-- Administrateurs  
+- PHP 8.1+ with the `pdo_mysql` and `intl` extensions
+- [Composer](https://getcomposer.org/)
+- MySQL or MariaDB
+- Optional: the [Symfony CLI](https://symfony.com/download) for the local web server
 
-**Architecture :** MVC  
-**Design :** sobre et professionnel
+### Steps
 
----
+1. Clone the repository and install the dependencies:
+   ```bash
+   git clone https://github.com/aobh2763/Projet-Symfony.git
+   cd Projet-Symfony
+   composer install
+   ```
+2. Create your environment file from the example, then set your database credentials in `DATABASE_URL` and generate an `APP_SECRET` (see [Configuration](#configuration)):
+   ```bash
+   cp .env.example .env
+   ```
+3. Create the database and its schema, then load the demo data:
+   ```bash
+   php bin/console doctrine:database:create
+   php bin/console doctrine:schema:create
+   php bin/console doctrine:fixtures:load
+   ```
+   > The migration history doesn't apply cleanly to an empty database, so `doctrine:schema:create` builds the schema directly from the entities.
+4. Start the server:
+   ```bash
+   symfony serve
+   # or, without the Symfony CLI:
+   php -S localhost:8000 -t public
+   ```
+5. Open http://localhost:8000.
 
-### 2.4 Acteurs du Système  
+## Configuration
 
-- **Internaute** : consulte sans s’authentifier  
-- **Utilisateur inscrit** : peut commander, gérer wishlist, profil  
-- **Administrateur** : gère produits, utilisateurs, commandes
+Settings live in `.env`, which git doesn't track. Start from `.env.example`.
 
----
+| Variable | Purpose | Example |
+|---|---|---|
+| `APP_ENV` | Symfony environment. Use `dev` locally, since fixtures only exist in dev. | `dev` |
+| `APP_SECRET` | Random secret used for CSRF tokens, remember-me cookies and signed URLs | `php -r "echo bin2hex(random_bytes(16));"` |
+| `DATABASE_URL` | MySQL/MariaDB connection | `mysql://db_user:db_password@127.0.0.1:3306/commerce?serverVersion=10.4.32-MariaDB` |
+| `MAILER_DSN` | SMTP server for verification emails. `null://null` discards them. | `smtp://USERNAME:PASSWORD@sandbox.smtp.mailtrap.io:2525` |
+| `FLOUCI_API_KEY`, `FLOUCI_API_SECRET`, `FLOUCI_TRACKING_ID` | Flouci payment credentials | |
+| `FLOUCI_TEST_MODE` | Use the Flouci sandbox | `true` |
+| `EDINAR_API_KEY`, `EDINAR_API_SECRET`, `EDINAR_MERCHANT_ID` | e-dinar payment credentials | |
 
-### 2.5 Spécifications Fonctionnelles  
+Payments only go through with your own provider credentials. Without them, checkout stops at the payment step with an error.
 
-**Frontend Utilisateur :**
-- Navigation fluide  
-- Visualisation des produits  
-- Détail des produits  
-- Inscription / Connexion  
-- Compte (commandes, wishlist, etc.)  
-- Panier + commande  
-- Accès CGU et confidentialité  
+## Usage
 
-**Backend Administrateur :**
-- CRUD Produits  
-- Gestion utilisateurs  
-- Modération  
-- Suivi commandes  
+The fixtures create a catalog of demo products and these accounts:
 
----
+| Role | Username | Password |
+|---|---|---|
+| Customer | `user1` … `user5` | `password123` |
+| Admin | `admin` | `adminadmin` |
 
-### 2.6 Spécifications Non-Fonctionnelles  
+- **As a visitor**: browse the home page and catalog, search, filter and open product pages.
+- **As a customer**: sign in to manage your cart and wishlist, check out, and follow your orders from **Account**.
+- **As an admin**: sign in as `admin` to reach the dashboard at `/admin`, where you can create products (pick the type first: gun, ammo, melee or accessory), edit or delete them, filter orders, and delete users.
 
-**Sécurité :**
-- Routes protégées  
-- Validation serveur  
+## Context
 
-**Performance :**
-- Requêtes optimisées  
-- Cache  
+Built for the **Web Technologies** course (*Technologie de Web*) in the second year of Software Engineering (GL2) at **INSAT**, 2024–2025, between May 13 and May 31, 2025. The goal was to design and build a complete Symfony application with authentication, roles, an admin back office and a relational data model. The team organized tasks in a shared sheet and worked on feature branches merged through pull requests.
 
-**Design :**
-- Responsive  
-- UI claire et cohérente  
-- Accessibilité  
+## License & credits
 
-**Maintenabilité :**
-- Fixtures Symfony  
-- Organisation modulaire  
+Built by:
 
-**Extensibilité :**
-- Vérification d'identité possible  
+- **Ahmed Omar Ben Hazem**: [@aobh2763](https://github.com/aobh2763)
+- **Houssem Chourou**: [@HoussemChourou](https://github.com/HoussemChourou)
+- **Karim Khili**: [@khlkarim](https://github.com/khlkarim)
+- **Ahmed Skhiri**: [@ahmeed2211](https://github.com/ahmeed2211)
 
----
-
-## 3. DIAGRAMMES  
-
-### 3.1 Diagramme de Cas d’Utilisation  
-*Voir Figure 1 (non incluse)*  
-
-### 3.2 Diagramme de Classes  
-Suivant le modèle **MVC**.  
-*Voir Figure 2 (non incluse)*  
-
----
-
-## 4. STRUCTURE DU PROJET  
-
-*Section illustrant l’organisation du projet (contenu visuel non inclus)*  
-
----
-
-## 5. APERÇU VISUEL DE LA PLATEFORME  
-
-**5.1 Page d’accueil**  
-- Filtrage par catégorie  
-
-**5.2 Page produits**  
-- Filtres : recherche, type, prix, etc.
-
-**5.3 Détails produits**  
-
-**5.4 Espace utilisateur**  
-- Voir commandes : produit, date, état, total  
-- Voir wishlist : reviews, ajout panier  
-- Gestion profil : modifier informations  
-
-**5.5 Carte utilisateur**  
-
-**5.6 Checkout**  
-
-**5.7 Interface Admin**  
-- Création / modification / suppression produit  
-
-**5.8 Footer**  
-
----
-
-## 6. CONTRIBUTIONS  
-
-Organisation des tâches via Google Sheets :  
-- Attribution des tâches  
-- Évitement de conflits  
-- Suivi clair et transparent  
-- Répartition équitable  
-
----
-
-## 7. CONCLUSION  
-
-Le projet **Aim&Deploy** établit les bases d’une plateforme e-commerce sécurisée et conforme pour la vente d’armes en Tunisie. Grâce à une planification rigoureuse et une répartition efficace, le cahier des charges définit clairement les besoins, fonctionnalités et contraintes techniques.
-
----
-
+The frontend is adapted from the [FashionStore](https://bootstrapmade.com/fashion-store-bootstrap-template/) template by BootstrapMade, restyled with a military theme. No license file is included, so all rights are reserved by the authors.
